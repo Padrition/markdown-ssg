@@ -180,9 +180,9 @@ impl Parser {
             } else if self.match_tokens(&[TokenType::HorizontalRule]) {
                 nodes.push(MarkdownNode::HorizontalRule);
             } else if self.count_consecutive_tokens(self.current, TokenType::Backtick) >= 3 {
-                nodes.push(self.parse_code_block())
+                nodes.push(self.code_block())
             } else if self.peek_match_tokens(&[TokenType::UnorderedList, TokenType::OrderedList]) {
-                nodes.push(self.parse_list(self.peek().token_type, 0));
+                nodes.push(self.list(self.peek().token_type, 0));
             } else {
                 nodes.push(self.paragraph());
             }
@@ -245,7 +245,7 @@ impl Parser {
         MarkdownNode::Paragraph(nodes)
     }
 
-    fn parse_code_block(&mut self) -> MarkdownNode {
+    fn code_block(&mut self) -> MarkdownNode {
         let opening_count = self.count_consecutive_tokens(self.current, TokenType::Backtick);
 
         self.current += opening_count;
@@ -307,7 +307,7 @@ impl Parser {
         }
     }
 
-    fn parse_list(&mut self, list_type: TokenType, depth: usize) -> MarkdownNode {
+    fn list(&mut self, list_type: TokenType, depth: usize) -> MarkdownNode {
         let mut list_elements = Vec::new();
 
         let mut indent = self.count_consecutive_tokens(self.current, TokenType::Whitespace);
@@ -323,7 +323,7 @@ impl Parser {
                 indent = self.count_consecutive_tokens(self.current, TokenType::Whitespace);
 
                 if indent > depth {
-                    nested_list = Some(Box::new(self.parse_list(list_type, indent)));
+                    nested_list = Some(Box::new(self.list(list_type, indent)));
                 }
 
                 indent = self.count_consecutive_tokens(self.current, TokenType::Whitespace);
