@@ -98,4 +98,8 @@ impl NodeVisitor<String> for AstPrinter {
     fn visit_ordered_list(&mut self, content: &[InLineNode]) -> String {
         self.parenthesize("ordered list", content)
     }
+
+    fn visit_block_quote(&mut self, content: &[MarkdownNode]) -> String {
+        format!("\n(blockquote {:#?})", content)
+    }
 }

@@ -28,4 +28,5 @@ pub trait NodeVisitor<T> {
     fn visit_markdown_code(&mut self, language: &str, content: &[InLineNode]) -> T;
     fn visit_unordered_list(&mut self, content: &[InLineNode]) -> T;
     fn visit_ordered_list(&mut self, content: &[InLineNode]) -> T;
+    fn visit_block_quote(&mut self, content: &[MarkdownNode]) -> T;
 }

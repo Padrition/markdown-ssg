@@ -37,6 +37,7 @@ impl Scanner {
             '(' => self.add_token(TokenType::OpeningParenthesis),
             ')' => self.add_token(TokenType::ClosingParenthesis),
             '`' => self.add_token(TokenType::Backtick),
+            '>' => self.add_token(TokenType::Blockquote),
             ' ' | '\t' => self.add_token(TokenType::Whitespace),
             '\n' => {
                 if self.current > 2

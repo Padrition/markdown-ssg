@@ -9,6 +9,7 @@ pub enum TokenType {
     HorizontalRule,
     UnorderedList,
     OrderedList,
+    Blockquote,
     // inline
     Backtick,
     Delimiter {

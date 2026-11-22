@@ -183,6 +183,8 @@ impl Parser {
                 nodes.push(self.code_block())
             } else if self.peek_match_tokens(&[TokenType::UnorderedList, TokenType::OrderedList]) {
                 nodes.push(self.list(self.peek().token_type, 0));
+            } else if self.peek_match_tokens(&[TokenType::Blockquote]) {
+                nodes.push(self.blockquote());
             } else {
                 nodes.push(self.paragraph());
             }
@@ -202,7 +204,9 @@ impl Parser {
             TokenType::Hash,
             TokenType::HorizontalRule,
             TokenType::UnorderedList,
+            TokenType::OrderedList,
             TokenType::NewLine,
+            TokenType::Blockquote,
         ]) || self.count_consecutive_tokens(self.current, TokenType::Backtick) >= 3
     }
 
@@ -226,20 +230,25 @@ impl Parser {
                 TokenType::NewLine,
                 TokenType::HorizontalRule,
                 TokenType::UnorderedList,
+                TokenType::Blockquote,
             ]);
 
-            let is_line_break = self.peek().token_type == TokenType::NewLine
-                && self.peek_next().token_type == TokenType::NewLine;
-
-            if is_line_break {
+            if self.peek_match_tokens(&[TokenType::NewLine]) {
                 self.advance();
+                if !self.peek_match_tokens(&[TokenType::NewLine]) {
+                    push_text_node(&mut content, " ".to_owned());
+                }
             }
 
-            if !self.is_at_end() && !is_line_break {
-                push_text_node(&mut content, " ".to_owned());
+            if let [InLineNode::Text(text)] = content.as_slice() {
+                if let Some(InLineNode::Text(last_text)) = nodes.last_mut() {
+                    last_text.push_str(text);
+                } else {
+                    nodes.append(&mut content);
+                }
+            } else {
+                nodes.append(&mut content);
             }
-
-            nodes.append(&mut content);
         }
 
         MarkdownNode::Paragraph(nodes)
@@ -357,6 +366,21 @@ impl Parser {
             TokenType::UnorderedList => return MarkdownNode::UnorderedList(list_elements),
             _ => return MarkdownNode::OrderedList(list_elements),
         }
+    }
+
+    fn blockquote(&mut self) -> MarkdownNode {
+        let mut content = Vec::new();
+
+        while !self.is_at_end() && self.match_tokens(&[TokenType::Blockquote]) {
+            content.append(&mut self.collect_tokens_until(&[TokenType::NewLine]));
+            content.push(self.peek());
+            self.advance();
+        }
+
+        let mut inner_parser = Parser::new(content);
+        let nodes = inner_parser.parse();
+
+        MarkdownNode::Blockquote(nodes)
     }
 
     fn in_line_until(&mut self, stop_tokens: &[TokenType]) -> Vec<InLineNode> {
@@ -496,6 +520,14 @@ impl Parser {
         let mut result = String::new();
         while !self.is_at_end() && !self.peek_match_tokens(stop_tokens) {
             result.push_str(&self.advance().lexeme);
+        }
+        result
+    }
+
+    fn collect_tokens_until(&mut self, stop_tokens: &[TokenType]) -> Vec<Token> {
+        let mut result = Vec::new();
+        while !self.is_at_end() && !self.peek_match_tokens(stop_tokens) {
+            result.push(self.advance());
         }
         result
     }
@@ -1103,6 +1135,38 @@ assert_eq!(
                     content: vec![text("three")],
                     nested_list: None
                 },
+            ])]
+        )
+    }
+
+    #[test]
+    fn test_blockquote() {
+        let lexemes = "> block
+> quote";
+        let nodes = parse_from_lexemes(lexemes);
+        assert_eq!(
+            nodes,
+            vec![MarkdownNode::Blockquote(vec![paragraph(vec![text(
+                "block quote"
+            )])])]
+        )
+    }
+
+    #[test]
+    fn test_blockquote_nested() {
+        let lexemes = "> block quote
+>> block
+>>
+>> quote";
+        let nodes = parse_from_lexemes(lexemes);
+        assert_eq!(
+            nodes,
+            vec![MarkdownNode::Blockquote(vec![
+                paragraph(vec![text("block quote ")]),
+                MarkdownNode::Blockquote(vec![
+                    paragraph(vec![text("block")]),
+                    paragraph(vec![text("quote")])
+                ])
             ])]
         )
     }

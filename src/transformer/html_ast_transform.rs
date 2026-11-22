@@ -182,4 +182,15 @@ impl NodeVisitor<HtmlNode> for HtmlAstTransformer {
             display: Display::Block,
         }
     }
+
+    fn visit_block_quote(&mut self, content: &[MarkdownNode]) -> HtmlNode {
+        let children = content.iter().map(|node| node.accept(self)).collect();
+
+        HtmlNode::Element {
+            tag: String::from("blockquote"),
+            attrs: None,
+            children: children,
+            display: Display::Block,
+        }
+    }
 }

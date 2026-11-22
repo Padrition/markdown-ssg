@@ -14,6 +14,7 @@ pub enum MarkdownNode {
     },
     UnorderedList(Vec<InLineNode>),
     OrderedList(Vec<InLineNode>),
+    Blockquote(Vec<MarkdownNode>),
 }
 
 impl Node for MarkdownNode {
@@ -27,6 +28,7 @@ impl Node for MarkdownNode {
             }
             MarkdownNode::UnorderedList(content) => visitor.visit_unordered_list(content),
             MarkdownNode::OrderedList(content) => visitor.visit_ordered_list(content),
+            MarkdownNode::Blockquote(content) => visitor.visit_block_quote(content),
         }
     }
 }
