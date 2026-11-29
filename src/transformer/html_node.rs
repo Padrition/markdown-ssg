@@ -1,14 +1,15 @@
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Display {
     Inline,
     Block,
+    Void,
 }
 
 #[derive(Debug, Clone)]
 pub enum HtmlNode {
     Element {
         tag: String,
-        attrs: Vec<(String, String)>,
+        attrs: Option<Vec<(String, String)>>,
         children: Vec<HtmlNode>,
         display: Display,
     },

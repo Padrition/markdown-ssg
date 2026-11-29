@@ -4,20 +4,37 @@ use std::fmt;
 pub enum TokenType {
     // layout
     Hash,
-    Dash,
     NewLine,
+    BreakLine,
+    HorizontalRule,
+    UnorderedList,
+    OrderedList,
+    Blockquote,
+    ImageOpener,
     // inline
-    Star,
-    DoubleStar,
-    Underscore,
+    Backtick,
+    Delimiter {
+        length: usize,
+        can_open: bool,
+        can_close: bool,
+    },
+    OpenEmphasis,
+    CloseEmphasis,
+    OpenStrong,
+    CloseStrong,
     Tilde,
+    OpeningBracket,
+    ClosingBracket,
+    OpeningParenthesis,
+    ClosingParenthesis,
     // content
     Content,
     Whitespace,
     // meta
-    EOF,
+    Eof,
 }
 
+#[allow(clippy::struct_field_names)]
 #[derive(Clone)]
 pub struct Token {
     pub token_type: TokenType,
