@@ -38,6 +38,13 @@ impl Scanner {
             ')' => self.add_token(TokenType::ClosingParenthesis),
             '`' => self.add_token(TokenType::Backtick),
             '>' => self.add_token(TokenType::Blockquote),
+            '!' => {
+                if self.matching('[') {
+                    self.add_token(TokenType::ImageOpener);
+                } else {
+                    self.scan_text();
+                }
+            }
             ' ' | '\t' => self.add_token(TokenType::Whitespace),
             '\n' => {
                 if self.current > 2
@@ -197,7 +204,7 @@ impl Scanner {
 
     fn is_content_closing(&mut self, c: char) -> bool {
         match c {
-            '\0' | '\n' | '*' | '_' | '-' | '~' | '[' | ']' | '(' | ')' | '`' => true,
+            '\0' | '\n' | '*' | '_' | '-' | '~' | '[' | ']' | '(' | ')' | '`' | '>' | '!' => true,
             '#' => self.matching(' '),
             _ => false,
         }

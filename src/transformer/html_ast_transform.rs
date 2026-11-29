@@ -193,4 +193,17 @@ impl NodeVisitor<HtmlNode> for HtmlAstTransformer {
             display: Display::Block,
         }
     }
+
+    fn visit_image(&mut self, path: &str, alt: &str) -> HtmlNode {
+        let attrs = vec![
+            (String::from("src"), path.to_owned()),
+            (String::from("alt"), alt.to_owned()),
+        ];
+        HtmlNode::Element {
+            tag: String::from("img"),
+            attrs: Some(attrs),
+            children: vec![],
+            display: Display::Void,
+        }
+    }
 }

@@ -102,4 +102,8 @@ impl NodeVisitor<String> for AstPrinter {
     fn visit_block_quote(&mut self, content: &[MarkdownNode]) -> String {
         format!("\n(blockquote {:#?})", content)
     }
+
+    fn visit_image(&mut self, path: &str, alt: &str) -> String {
+        format!("\n(image {alt} {path})")
+    }
 }

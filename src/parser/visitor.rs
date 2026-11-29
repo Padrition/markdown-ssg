@@ -20,6 +20,7 @@ pub trait NodeVisitor<T> {
         content: &[InLineNode],
         nested_list: &Option<Box<MarkdownNode>>,
     ) -> T;
+    fn visit_image(&mut self, path: &str, alt: &str) -> T;
 
     //Markdown nodes
     fn visit_heading(&mut self, level: usize, content: &[InLineNode]) -> T;

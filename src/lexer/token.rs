@@ -10,6 +10,7 @@ pub enum TokenType {
     UnorderedList,
     OrderedList,
     Blockquote,
+    ImageOpener,
     // inline
     Backtick,
     Delimiter {

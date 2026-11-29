@@ -399,6 +399,8 @@ impl Parser {
                 self.parse_backtick()
             } else if self.match_tokens(&[TokenType::BreakLine]) {
                 InLineNode::BreakLine
+            } else if self.match_tokens(&[TokenType::ImageOpener]) {
+                self.parse_image()
             } else {
                 self.parse_text()
             };
@@ -410,6 +412,18 @@ impl Parser {
         }
 
         nodes
+    }
+
+    fn parse_image(&mut self) -> InLineNode {
+        let alt = self.collect_until(&[TokenType::ClosingBracket]);
+        self.consume(TokenType::ClosingBracket, "Expected a ]");
+
+        self.consume(TokenType::OpeningParenthesis, "Expected a (");
+
+        let path = self.collect_until(&[TokenType::ClosingParenthesis]);
+        self.consume(TokenType::ClosingParenthesis, "Expected a )");
+
+        InLineNode::Image { path, alt }
     }
 
     fn parse_strong(&mut self) -> InLineNode {
@@ -1167,6 +1181,52 @@ assert_eq!(
                     paragraph(vec![text("block")]),
                     paragraph(vec![text("quote")])
                 ])
+            ])]
+        )
+    }
+
+    #[test]
+    fn test_image() {
+        let lexemes = " ![image alt text](path/to/the/image)";
+
+        let nodes = parse_from_lexemes(lexemes);
+        assert_eq!(
+            nodes,
+            vec![paragraph(vec![InLineNode::Image {
+                path: String::from("path/to/the/image"),
+                alt: String::from("image alt text")
+            },])]
+        )
+    }
+
+    #[test]
+    fn test_image_empty_alt() {
+        let lexemes = " ![](path/to/the/image)";
+
+        let nodes = parse_from_lexemes(lexemes);
+        assert_eq!(
+            nodes,
+            vec![paragraph(vec![InLineNode::Image {
+                path: String::from("path/to/the/image"),
+                alt: String::new()
+            },])]
+        )
+    }
+
+    #[test]
+    fn test_image_nested() {
+        let lexemes = "Hello ![image alt text](path/to/the/image) world";
+
+        let nodes = parse_from_lexemes(lexemes);
+        assert_eq!(
+            nodes,
+            vec![paragraph(vec![
+                text("Hello "),
+                InLineNode::Image {
+                    path: String::from("path/to/the/image"),
+                    alt: String::from("image alt text")
+                },
+                text(" world"),
             ])]
         )
     }
